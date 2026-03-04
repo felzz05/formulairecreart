@@ -1,0 +1,245 @@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+
+<div class="cre-booking-optimized">
+    <div id="ateliers-cards-container" class="cre-cards-grid"></div>
+
+    <div class="cre-form-container">
+        <h2 class="form-title">Inscription aux Ateliers</h2>
+        
+        <form id="cre-form" class="cre-grid-form">
+            <div class="input-group">
+                <label>Nom & Prénom *</label>
+                <input type="text" name="Nom_Prenom" id="user-name" required placeholder="Obligatoire">
+            </div>
+            <div class="input-group">
+                <label>Adresse Mail *</label>
+                <input type="email" name="Email" id="user-email" required placeholder="Obligatoire">
+            </div>
+            <div class="input-group">
+                <label>Numéro de GSM *</label>
+                <input type="tel" name="GSM" id="user-gsm" required placeholder="Obligatoire">
+            </div>
+            
+            <div class="input-group checkbox-inline">
+                <input type="checkbox" name="Accord_Recontact" id="recontact-ok" required>
+                <label for="recontact-ok">J'accepte d'être recontacté sur ce numéro pour finaliser mon inscription</label>
+            </div>
+
+            <div class="input-group">
+                <label>Choix de l'atelier</label>
+                <select name="Atelier_Choisi" id="select-atelier" required>
+                    <option value="">Sélectionner...</option>
+                    <option value="Art floral">Art Floral (35€)</option>
+                    <option value="Sonothérapie">Sonothérapie (25€)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Date souhaitée</label>
+                <select name="Date_Atelier" id="select-date" required>
+                    <option value="">Choisir l'atelier d'abord</option>
+                </select>
+            </div>
+
+            <div class="input-group full-width">
+                <label>Détail à signaler / rajouter</label>
+                <textarea name="Message_Complementaire" id="user-msg" rows="3" placeholder="Notes particulières..."></textarea>
+            </div>
+
+            <div id="terms-box" class="cre-terms-validation" style="display:none;">
+                <div class="validation-row">
+                    <input type="checkbox" name="Confirmation_Lecture_Fiche" id="accept-pdf" required>
+                    <label for="accept-pdf">Je confirme avoir lu toute la fiche de l'atelier :</label>
+                    <button type="button" id="btn-open-pdf" class="btn-pdf-viewer">Ouvrir la Fiche</button>
+                </div>
+                
+                <div id="health-requirement" class="validation-row" style="display:none; margin-top: 15px;">
+                    <input type="checkbox" name="Confirmation_Sante_Sono" id="check-sante">
+                    <label for="check-sante">Je confirme ne pas avoir de problème cardiaque ou de fracture récente.</label>
+                </div>
+            </div>
+
+            <button type="submit" class="cre-btn-submit" id="submit-btn">Confirmer mon inscription</button>
+        </form>
+    </div>
+
+    <div id="pdf-modal" class="cre-modal" onclick="closePdf()">
+        <div class="cre-modal-content" onclick="event.stopPropagation()">
+            <span class="cre-modal-close" onclick="closePdf()">&times;</span>
+            <div id="pdf-body" class="cre-pdf-text"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR2IuOj_MqJHRTky00AQllhc-fJKbwguyaEtVx6OjRiAr5wRo0mGkf6-w4L9i12CxNo8g-RKtudWEwI/pub?output=csv';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby2lSJFC8JwXl_skZGVlhAfFhZ45Rf93Q3fdGGUIJDsCD7wXexghuA6e1dVk9mFxpFn/exec';
+
+const contentPDF = {
+    "Art floral": `
+        <div class="pdf-content-wrapper">
+            <h3>FICHE D'INSCRIPTION AUX COURS - ART FLORAL</h3>
+            <p><strong>DONNEES PERSONNELLES (RGPD) :</strong> Les informations recueillies sont nécessaires à la gestion des inscriptions. Elles ne seront en aucun cas transmises à des tiers sans autorisation. Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez d’un droit d’accès, de modification et de suppression de vos données personnelles. Cré et arts peut me contacter ou m'envoyer des informations si nécessaires.</p>
+            <p><strong>DROIT À L'IMAGE :</strong> J'autorise Cré et Arts ASBL à prendre des photos, des vidéos de moi, me mettant en valeur. Ces photos ne peuvent atteindre mon image, mon intégrité. Je donne le droit à Cré et Arts ASBL d'utiliser mon image pour de la communication ; les rapports d'activités et les publications informatives de l'ASBL sans mettre mon visage reconnaissable. Je ne demanderai pas de dommages et intérêts à Cré et Arts ASBL.</p>
+            <p><strong>CHARTE DE L'ASBL R.A.I.L.S. :</strong><br>
+            • Respect de soi, des autres, du matériel, du cadre R.A.I.L.S.<br>
+            • Je marque mon adhésion au but et objet social de Cré et Arts ASBL (voir sur le site www.creetarts.wordpress.com)<br>
+            • Attitude positive, non critique, non jugement, non violence, non domination, non leadership<br>
+            • Imagination au service de La liberté d'expression créative<br>
+            • Sécurité relationnelle puisque toutes les personnes adhèrent à cette charte. Tout manque de respect de cette charte fera office d'exclusion irrévocable.</p>
+            <p><strong>CONDITIONS GENERALES DE PAIEMENT :</strong><br>
+            <strong>L'INSCRIPTION :</strong> L’inscription est effective uniquement après réception du paiement complet. Le nombre de places étant limité, les inscriptions sont prises en compte dans l’ordre de réception des paiements.<br>
+            <strong>LE PAIEMENT ET TARIF :</strong> Le prix de l'atelier est de 30€ + 5€ pour le support. Est a payer sur le compte Be 96 0689 0243 7305 communication : art floral ladate + votre nom</p>
+            <p><strong>ANNULATION / DESISTEMENT :</strong> Toute annulation de la part du participant ne donne lieu à aucun remboursement. En cas d'annulation, il vous est possible de venir chercher les fleurs et le support au plus tard le jour après l'atelier et sur rendez-vous.</p>
+            <p><strong>RESPONSABILITE :</strong> Cré et arts, Angélique Pickman et Vlekken Lisette ou tout membre de l'équipe cré et arts, ne pourra être tenue responsable des dommages, des accidents ou pertes d’effets personnels des participants durant l’activité. Les participants sont tenus de respecter les consignes de sécurité et les règles de bonne conduite pendant toute la durée de l’atelier ou du stage. Le matériel mis à disposition doit être rendu dans l'état reçu. C'est à dire en bon état. Toute dégradation sera facturée pour le remplacement de celui-ci. Bien sur l'usure normale n'est pas tenue en compte.</p>
+            <p><strong>REGLES CONCERNANT LES ACHATS DE MATERIAUX ET FRAIS COMPLEMENTAIRES :</strong> Il est possible d'acheter du matériel fleuriste pour travailler à domicile. Au prix du marché.</p>
+        </div>
+    `,
+    "Sonothérapie": `
+        <div class="pdf-content-wrapper">
+            <h3>FICHE D'INSCRIPTION A L'ATELIER - RELAXATION SONORE</h3>
+            <p><strong>DONNEES PERSONNELLES (RGPD) :</strong> Les informations recueillies sont nécessaires à la gestion des inscriptions. Elles ne seront en aucun cas transmises à des tiers sans autorisation. Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez d’un droit d’accès, de modification et de suppression de vos données personnelles. Cré et arts peut me contacter ou m'envoyer des informations si nécessaires.</p>
+            <p><strong>DROIT À L'IMAGE :</strong> J'autorise Cré et Arts ASBL à prendre des photos, des vidéos de moi, me mettant en valeur. Ces photos ne peuvent atteindre mon image, mon intégrité. Je donne le droit à Cré et Arts ASBL d'utiliser mon image pour de la communication ; les rapports d'activités et les publications informatives de l'ASBL sans mettre mon visage reconnaissable. Je ne demanderai pas de dommages et intérêts à Cré et Arts ASBL.</p>
+            <p><strong>CHARTE DE L'ASBL R.A.I.L.S. :</strong><br>
+            • Respect de soi, des autres, du matériel, du cadre R.A.I.L.S.<br>
+            • Je marque mon adhésion au but et objet social de Cré et Arts ASBL (voir sur le site www.creetarts.wordpress.com)<br>
+            • Attitude positive, non critique, non jugement, non violence, non domination, non leadership<br>
+            • Imagination au service de La liberté d'expression créative<br>
+            • Sécurité relationnelle puisque toutes les personnes adhèrent à cette charte. Tout manque de respect de cette charte fera office d'exclusion irrévocable.</p>
+            <p><strong>CONDITIONS GENERALES DE PAIEMENT :</strong><br>
+            <strong>L'INSCRIPTION :</strong> L’inscription est effective uniquement après réception du paiement complet. Le nombre de places étant limité, les inscriptions sont prises en compte dans l’ordre de réception des paiements.<br>
+            <strong>LE PAIEMENT ET TARIF :</strong> Le prix de l'atelier est de 25€ la séance. Est a payer sur le compte Be 96 0689 0243 7305 communication : sonothérapie + date + nom</p>
+            <p><strong>ANNULATION / DESISTEMENT :</strong> Toute annulation de la part du participant ne donne lieu à aucun remboursement. En cas d'annulation, il vous est possible de récupérer la séance pour autant d'avoir une annulation 48h avant ou un certificat médical qui nous arrive au plutard le jour de l'activité.</p>
+            <p><strong>ETAT DE SANTE :</strong> La sonothérapie ici relaxation sonore, nous oblige à prendre les précautions. Vous nous confirmez ne pas avoir de problème cardiaque, d'opération type fracture. Et vous nous confirmez que l'on peut passer proche de vous avec nos intruments de musique.</p>
+            <p><strong>RESPONSABILITE :</strong> Cré et arts, Angélique Pickman et Pascal Poulet ou tout membre de l'équipe cré et arts, ne pourra être tenue responsable des dommages, des accidents ou pertes d’effets personnels des participants durant l’activité. Les participants sont tenus de respecter les consignes de sécurité et les règles de bonne conduite pendant toute la durée de l’atelier ou du stage. Le matériel mis à disposition doit être rendu dans l'état reçu. C'est à dire en bon état. Toute dégradation sera facturée pour le remplacement de celui-ci. Bien sur l'usure normale n'est pas tenue en compte.</p>
+        </div>
+    `
+};
+
+Papa.parse(CSV_URL, {
+    download: true,
+    complete: function(results) {
+        // Lecture à partir de la ligne 2 pour sauter les en-têtes
+        const dataRows = results.data.slice(2); 
+        
+        const ateliersData = dataRows.map(r => ({ 
+            Nom: r[0], 
+            Date: r[1], 
+            Info: (r[2] && r[2].trim() !== "" && r[2] !== "Pas d'information") ? r[2] : "",
+            Places: (r[3] && r[3].trim() !== "") ? r[3] : "Places dispos",
+            Statut: r[4] || "",
+            Lieu: (r[5] && r[5].trim() !== "") ? r[5] : "" 
+        })).filter(a => a.Nom && a.Statut.toLowerCase().includes('venir'));
+        
+        renderCards(ateliersData);
+        initForm(ateliersData);
+    }
+});
+
+function renderCards(data) {
+    const container = document.getElementById('ateliers-cards-container');
+    container.innerHTML = data.map(a => `
+        <div class="cre-mini-card">
+            <span class="cre-tag">${a.Places}</span>
+            <h3>${a.Nom}</h3>
+            <p class="cre-card-date">${a.Date}</p>
+            ${a.Lieu ? `<p class="cre-card-extra">📍 ${a.Lieu}</p>` : ''}
+            ${a.Info ? `<p class="cre-card-info">ℹ️ ${a.Info}</p>` : ''}
+        </div>
+    `).join('');
+}
+
+function initForm(data) {
+    const atelierSel = document.getElementById('select-atelier');
+    const dateSel = document.getElementById('select-date');
+    const termsBox = document.getElementById('terms-box');
+    const btnPdf = document.getElementById('btn-open-pdf');
+    const healthRow = document.getElementById('health-requirement');
+    const form = document.getElementById('cre-form');
+
+    atelierSel.addEventListener('change', function() {
+        const val = this.value;
+        dateSel.innerHTML = '<option value="">Choisir une date...</option>';
+        if(val) {
+            termsBox.style.display = 'block';
+            btnPdf.innerText = "Voir la Fiche " + val;
+            healthRow.style.display = (val === "Sonothérapie") ? "flex" : "none";
+            document.getElementById('check-sante').required = (val === "Sonothérapie");
+
+            data.filter(a => a.Nom === val).forEach(a => {
+                let opt = document.createElement('option');
+                opt.value = a.Date; 
+                opt.innerText = a.Date + (a.Lieu ? " - " + a.Lieu : "") + " (" + a.Places + ")";
+                dateSel.appendChild(opt);
+            });
+        } else {
+            termsBox.style.display = 'none';
+        }
+    });
+
+    btnPdf.addEventListener('click', () => {
+        const type = atelierSel.value;
+        document.getElementById('pdf-body').innerHTML = contentPDF[type];
+        document.getElementById('pdf-modal').style.display = 'flex';
+    });
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submit-btn');
+        btn.innerText = "Envoi en cours...";
+        btn.disabled = true;
+
+        const formData = new FormData(this);
+        
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: formData
+        }).then(() => {
+            alert("Merci ! Votre demande d'inscription a bien été transmise à l'ASBL Cré et Arts. Un mail de confirmation vous a été envoyé.");
+            this.reset();
+            termsBox.style.display = 'none';
+            btn.innerText = "Confirmer mon inscription";
+            btn.disabled = false;
+        }).catch(err => {
+            alert("Erreur lors de l'envoi.");
+            btn.disabled = false;
+            btn.innerText = "Confirmer mon inscription";
+        });
+    });
+}
+
+function closePdf() { document.getElementById('pdf-modal').style.display = 'none'; }
+</script>
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap');
+
+    .cre-booking-optimized { font-family: 'Montserrat', sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; color: #333; }
+    .cre-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-bottom: 30px; }
+    .cre-mini-card { background: #fff; border: 2px solid #ff7d26; padding: 15px; border-radius: 12px; box-shadow: 5px 5px 0px #fdf0e6; text-align: center; }
+    .cre-mini-card h3 { margin: 10px 0 5px; font-size: 1rem; color: #2d2d2d; text-transform: uppercase; font-weight: 900; }
+    .cre-card-date { font-weight: 700; color: #ff7d26; font-size: 0.9rem; margin-bottom: 5px; }
+    .cre-card-extra, .cre-card-info { font-size: 0.75rem; color: #666; margin: 2px 0; }
+    .cre-tag { font-size: 0.65rem; font-weight: 900; background: #ff7d26; color: #fff; padding: 3px 10px; border-radius: 50px; }
+
+    .cre-form-container { background: #fffbf7; border: 2px solid #ff7d26; padding: 30px; border-radius: 15px; }
+    .form-title { text-align: center; color: #ff7d26; text-transform: uppercase; font-weight: 900; margin-bottom: 25px; }
+    .cre-grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .input-group { display: flex; flex-direction: column; }
+    .input-group label { font-weight: 700; font-size: 0.75rem; color: #ff7d26; margin-bottom: 5px; text-transform: uppercase; }
+    .input-group input, .input-group select, .input-group textarea { padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: 'Montserrat'; }
+    .full-width { grid-column: span 2; }
+    .checkbox-inline { grid-column: span 2; flex-direction: row; align-items: center; gap: 10px; font-size: 0.8rem; font-weight: 600; }
+    .cre-terms-validation { grid-column: span 2; background: #fff; padding: 20px; border: 1px solid #ff7d26; border-radius: 10px; }
+    .validation-row { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; font-weight: 700; }
+    .btn-pdf-viewer { background: #2d2d2d; color: #fff; border: none; padding: 8px 15px; border-radius: 50px; font-weight: 900; font-size: 0.65rem; cursor: pointer; text-transform: uppercase; transition: 0.3s; }
+    .cre-btn-submit { grid-column: span 2; background: #ff7d26; color: #fff; border: none; padding: 15px; border-radius: 50px; font-weight: 900; text-transform: uppercase; cursor: pointer; font-size: 1rem; margin-top: 15px; transition: 0.3s; }
+
+    .cre-modal { display: none; position: fixed; top:0; left:0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+    .cre-modal-content { background: #fff; width: 100%; max-width: 700px; max-height: 85vh; border-radius: 15px; padding: 30px; position: relative; overflow-y: auto; }
+    .pdf-content-wrapper h3 { color: #ff7d26; text-transform: uppercase; border-bottom: 2px solid #ff7d26; padding-bottom: 10px; margin-top: 0; font-size: 1.2rem; }
+    .pdf-content-wrapper p { font-size: 0.85rem; line-height: 1.6; margin-bottom: 15px; text-align: justify; }
+    .cre-modal-close { position: absolute; top: 10px; right: 15px; font-size: 25px; font-weight: 900; cursor: pointer; color: #ff7d26; }
+
+    @media (max-width: 768px) { .cre-grid-form { grid-template-columns: 1fr; } .full-width { grid-column: span 1; } }
+</style>
